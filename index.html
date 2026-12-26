@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lathyrus Recap Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #faf8ff;
+      --bg-card: #ffffff;
+      --bg-input: #f5f3fa;
+      --text-main: #231f2e;
+      --text-muted: #7c758c;
+      --text-faint: #a7a0b8;
+      --border: #e6e1f2;
+      --border-strong: #d3cbe8;
+      --accent: #6848c6;
+      --accent-hover: #5839b3;
+      --accent-soft: #efe9fb;
+      --shadow: 0 10px 30px rgba(72, 48, 130, 0.06);
+      --pill-bg: #ffffff;
+    }
+    [data-theme="dark"] {
+      --bg-page: #0f0d16;
+      --bg-card: #181523;
+      --bg-input: #221e31;
+      --text-main: #f4f1fa;
+      --text-muted: #9e96b2;
+      --text-faint: #6f6785;
+      --border: #2c2640;
+      --border-strong: #3d3557;
+      --accent: #8b6be6;
+      --accent-hover: #7c5cd9;
+      --accent-soft: rgba(139, 107, 230, 0.16);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --pill-bg: #181523;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(164, 140, 230, 0.14), transparent 36%),
+        radial-gradient(circle at 92% 45%, rgba(164, 140, 230, 0.12), transparent 38%),
+        radial-gradient(circle at 18% 88%, rgba(164, 140, 230, 0.10), transparent 32%);
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+    }
+
+.fs-btn {
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(72, 48, 130, 0.05);
+      transition: all 0.18s ease;
+    }
+    .fs-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .fs-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .top-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    body.fs-mode {
+      padding: 0;
+      background-image: none;
+      background-color: var(--bg-page);
+    }
+    body.fs-mode .container {
+      max-width: 100%;
+      width: 100%;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px 24px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+    body.fs-mode .preview-shell {
+      flex: 1;
+      width: 100%;
+      min-height: calc(100vh - 150px);
+      align-items: center;
+    }
+    body.fs-mode #stageCanvas {
+      max-width: none;
+      width: auto;
+      height: auto;
+      max-height: calc(100vh - 160px);
+      max-width: 100%;
+    }
+    body.fs-mode .thumbs-row {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto 18px;
+    }
+    body.fs-mode #slidesMode,
+    body.fs-mode #weeklyMode {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    :fullscreen .preview-shell {
+      flex: 1;
+      width: 100%;
+      align-items: center;
+    }
+    :fullscreen #stageCanvas {
+      max-width: 100%;
+      max-height: calc(100vh - 160px);
+      width: auto;
+      height: auto;
+    }
+    .mode-row {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 14px;
+    }
+    .pill-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: 0 4px 14px rgba(72, 48, 130, 0.05);
+      gap: 2px;
+    }
+    .pill-switch button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .pill-switch button.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(104, 72, 198, 0.30);
+    }
+
+    /* Preview Canvas Card */
+    .preview-shell {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    #stageCanvas {
+      width: 100%;
+      max-width: 492px;
+      height: auto;
+      border-radius: 26px;
+      box-shadow: 0 18px 42px rgba(72, 48, 130, 0.10);
+      cursor: pointer;
+      display: block;
+    }
+
+    /* Thumbnails Strip */
+    .thumbs-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .thumb-btn {
+      padding: 0;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .thumb-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .thumb-btn canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Slide Tabs */
+    .slide-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 5px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .slide-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      padding: 10px 4px;
+      border-radius: 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .slide-tab strong {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .slide-tab.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 6px 18px rgba(72, 48, 130, 0.10);
+    }
+
+    /* Panel Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0 0 14px 2px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 22px 14px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .helper-text {
+      font-size: 12.5px;
+      color: var(--text-faint);
+      margin-top: 9px;
+      line-height: 1.45;
+    }
+
+    /* Form Controls */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+    input::placeholder { color: var(--text-faint); }
+
+    .btn-primary, .btn-outline {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 12px 18px;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      box-shadow: 0 6px 18px rgba(104, 72, 198, 0.25);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--accent-soft); }
+
+    /* Checkbox */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .checks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 12px;
+      margin-top: 10px;
+    }
+
+    /* Logo Upload Row */
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-preview {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+      border-radius: 50%;
+      background: #0d0d10;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 2px solid var(--border);
+    }
+    .logo-preview.rounded { border-radius: 16px; }
+    .logo-preview.square { border-radius: 4px; }
+    .logo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Look Presets */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .preset-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      line-height: 1.15;
+    }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .preset-btn.span-3 {
+      grid-column: span 3;
+    }
+    .dot-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      flex: 0 0 14px;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 44px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+    }
+
+    /* Footer link pill */
+    .footer-pill {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+    .footer-pill a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      box-shadow: var(--shadow);
+    }
+    .footer-pill a strong { color: var(--text-main); }
+    .footer-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Light / Dark Pill + Fullscreen -->
+    <div class="top-row">
+      <button type="button" class="fs-btn" id="fullscreenBtn" title="Toggle Fullscreen (F)">
+        <svg id="fsIconExpand" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        <svg id="fsIconExit" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+        <span id="fsLabel">Full screen</span>
+      </button>
+      <div class="pill-switch" id="themeSwitch">
+        <button type="button" class="active" data-theme="light">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          Light
+        </button>
+        <button type="button" data-theme="dark">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          Dark
+        </button>
+      </div>
+    </div>
+
+    <!-- Trade Recap / Weekly Report Pill -->
+    <div class="mode-row">
+      <div class="pill-switch" id="modeSwitch">
+        <button type="button" class="active" data-mode="slides">Trade Recap</button>
+        <button type="button" data-mode="weekly">Weekly Report</button>
+      </div>
+    </div>
+
+    <!-- Live Canvas Preview -->
+    <div class="preview-shell">
+      <canvas id="stageCanvas" width="1080" height="1350"></canvas>
+    </div>
+
+    <!-- Thumbnails (Slides mode only) -->
+    <div class="thumbs-row" id="thumbsRow"></div>
+
+    <!-- ================= TRADE RECAP MODE ================= -->
+    <div id="slidesMode">
+      <!-- 01-05 Slide Selector -->
+      <div class="slide-tabs" id="slideTabs">
+        <button type="button" class="slide-tab active" data-slide="0"><strong>01</strong><span>Context</span></button>
+        <button type="button" class="slide-tab" data-slide="1"><strong>02</strong><span>Profile</span></button>
+        <button type="button" class="slide-tab" data-slide="2"><strong>03</strong><span>Key &amp; CiC</span></button>
+        <button type="button" class="slide-tab" data-slide="3"><strong>04</strong><span>Entry</span></button>
+        <button type="button" class="slide-tab" data-slide="4"><strong>05</strong><span>Execution</span></button>
+      </div>
+
+      <!-- SLIDE SETTINGS CARD -->
+      <div class="card">
+        <div class="card-title" id="slideCardTitle">SLIDE 3 OF 5</div>
+        <div class="dropzone" id="shotDropzone">Click, drop or paste the screenshot</div>
+        <input type="file" id="shotInput" accept="image/*" class="hidden" />
+        <div class="helper-text" id="shotStatus">No screenshot yet.</div>
+
+        <div class="grid-2" style="margin-top:12px;align-items:end;">
+          <div class="field" style="margin-top:0;">
+            <label>Fit</label>
+            <select id="fitSelect">
+              <option value="contain" selected>Contain</option>
+              <option value="cover">Fill and crop</option>
+            </select>
+          </div>
+          <button type="button" class="btn-outline" id="removeShotBtn">Remove</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Slide name</label>
+            <input type="text" id="slideNameInput" />
+          </div>
+          <div class="field">
+            <label>Chart timeframe</label>
+            <input type="text" id="tfInput" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="headlineLabel">Key Level &amp; CiC</label>
+          <input type="text" id="headlineInput" />
+          <div class="helper-text" style="margin-top:2px;">Type it exactly as you want it printed.</div>
+        </div>
+
+        <div class="field">
+          <label>Second line</label>
+          <input type="text" id="secondLineInput" placeholder="optional, small grey text" />
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="skipSlideCheck" />
+          <span>Skip this slide</span>
+        </label>
+        <div class="helper-text">Leave a slide out of the numbering and the All slides export, for example when your Execution screenshot already shows the entry timeframe.</div>
+      </div>
+
+      <!-- TRADE CARD -->
+      <div class="card">
+        <div class="card-title">TRADE</div>
+        <div class="grid-2">
+          <div class="field" style="margin-top:0;">
+            <label>Ticker</label>
+            <input type="text" id="tickerInput" value="MNQ" />
+          </div>
+          <div class="field" style="margin-top:0;">
+            <label>Position</label>
+            <select id="positionSelect">
+              <option value="Long" selected>Long</option>
+              <option value="Short">Short</option>
+              <option value="Hidden">Hidden</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Session</label>
+            <select id="sessionSelect">
+              <option value="Hidden">Hidden</option>
+              <option value="Asia">Asia</option>
+              <option value="London">London</option>
+              <option value="New York AM" selected>New York AM</option>
+              <option value="New York PM">New York PM</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Volatility driver</label>
+            <select id="volSelect">
+              <option value="None" selected>None</option>
+              <option value="9:30 NYSE Open">9:30 NYSE Open</option>
+              <option value="AM Session Red Folder News">AM Session Red Folder News</option>
+              <option value="PM Session Red Folder News">PM Session Red Folder News</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Trade date</label>
+            <input type="date" id="dateInput" />
+          </div>
+          <div class="field">
+            <label>Date format</label>
+            <select id="dateFormatSelect">
+              <option value="full" selected>Oct 31, 2026</option>
+              <option value="short">Oct 31</option>
+              <option value="day">31 Oct 2026</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button type="button" class="btn-outline" id="todayBtn">Today</button>
+          <button type="button" class="btn-outline" id="noDateBtn">No date</button>
+        </div>
+        <div class="helper-text">The date prints in the top right, next to position and session. Leave it empty to hide it.</div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Handle</label>
+            <input type="text" id="handleInput" value="Orivion" />
+          </div>
+          <div class="field">
+            <label>Footer tag</label>
+            <input type="text" id="footerTagInput" value="Lathyrus" />
+          </div>
+        </div>
+        <div class="helper-text">The volatility driver prints under the context slide unless you type your own second line.</div>
+      </div>
+
+      <!-- LOGO CARD -->
+      <div class="card">
+        <div class="card-title">LOGO</div>
+        <div class="logo-row">
+          <div class="logo-preview" id="logoPreview"></div>
+          <div class="dropzone" id="logoDropzone" style="flex:1;padding:18px 12px;">Drop a logo or photo, or click</div>
+          <input type="file" id="logoInput" accept="image/*" class="hidden" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Show</label>
+            <select id="logoShowSelect">
+              <option value="footer" selected>Footer</option>
+              <option value="hidden">Hidden</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Shape</label>
+            <select id="logoShapeSelect">
+              <option value="circle" selected>Circle</option>
+              <option value="rounded">Rounded square</option>
+              <option value="square">Square</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn-outline" id="resetLogoBtn">Back to default logo</button>
+        </div>
+        <div class="helper-text">The logo you drop is remembered in this browser for next time.</div>
+      </div>
+
+      <!-- LOOK CARD -->
+      <div class="card">
+        <div class="card-title">LOOK</div>
+        <div class="grid-3">
+          <div class="field" style="margin-top:0;">
+            <label>Background</label>
+            <input type="text" id="bgHexInput" value="#FAF8FF" />
+          </div>
+          <div class="field" style="margin-top:0;">
+            <label>Pick</label>
+            <input type="color" id="bgColorPicker" value="#faf8ff" />
+          </div>
+          <div class="field" style="margin-top:0;">
+            <label>Format</label>
+            <select id="formatSelect">
+              <option value="4:5" selected>4:5 portrait</option>
+              <option value="3:4">3:4 tall</option>
+              <option value="1:1">1:1 square</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="presets-grid" id="slidePresetsGrid"></div>
+
+        <div class="checks-grid">
+          <label class="check-row"><input type="checkbox" id="optCorners" checked /><span>Corner marks</span></label>
+          <label class="check-row"><input type="checkbox" id="optNumbers" checked /><span>Slide numbers</span></label>
+          <label class="check-row"><input type="checkbox" id="optProgress" checked /><span>Progress bar</span></label>
+          <label class="check-row"><input type="checkbox" id="optRound" checked /><span>Rounded chart</span></label>
+          <label class="check-row"><input type="checkbox" id="optBorder" /><span>Chart border</span></label>
+        </div>
+        <div class="helper-text">Match the background to your chart background and turn the rounding, border and corner marks off, and the screenshot blends into the slide.</div>
+      </div>
+
+      <!-- MY SETTINGS CARD -->
+      <div class="card">
+        <div class="card-title">MY SETTINGS</div>
+        <div class="grid-2">
+          <button type="button" class="btn-primary" id="saveSettingsBtn">Save my settings</button>
+          <button type="button" class="btn-outline" id="resetSettingsBtn">Reset to defaults</button>
+        </div>
+        <div class="helper-text">Saves your look, ticker, handle, logo style, slide names and timeframes in this browser. They load automatically next time.</div>
+      </div>
+
+      <!-- EXPORT CARD -->
+      <div class="card">
+        <div class="card-title">EXPORT</div>
+        <div class="field" style="margin-top:0;">
+          <label>Resolution</label>
+          <select id="scaleSelect">
+            <option value="1">1x</option>
+            <option value="2" selected>2x</option>
+            <option value="3">3x</option>
+            <option value="4">4x</option>
+          </select>
+        </div>
+        <div class="grid-2" style="margin-top:12px;">
+          <button type="button" class="btn-primary" id="exportOneBtn">This slide</button>
+          <button type="button" class="btn-primary" id="exportAllBtn">All slides</button>
+        </div>
+        <div class="helper-text">Browsers ask permission before saving several files at once. Allow it the first time.</div>
+      </div>
+    </div>
+
+    <!-- ================= WEEKLY REPORT MODE ================= -->
+    <div id="weeklyMode" class="hidden">
+      <!-- WEEK CARD -->
+      <div class="card">
+        <div class="card-title">WEEK</div>
+        <div class="grid-2">
+          <div class="field" style="margin-top:0;">
+            <label>Week starting (Monday)</label>
+            <input type="date" id="weekStartInput" value="2026-12-14" />
+          </div>
+          <div class="field" style="margin-top:0;">
+            <label>Subtitle</label>
+            <input type="text" id="weekSubInput" value="Weekly recap" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Handle</label>
+            <input type="text" id="weekHandleInput" value="Oriviontrades" />
+          </div>
+          <div class="field">
+            <label>Footer tag</label>
+            <input type="text" id="weekTagInput" value="Lathyrus" />
+          </div>
+        </div>
+      </div>
+
+      <!-- DAILY RESULT (R) CARD -->
+      <div class="card">
+        <div class="card-title">DAILY RESULT (R)</div>
+        <div class="grid-2" id="weekDaysGrid"></div>
+        <div class="helper-text">Example numbers, type your own. Type 0 for break even, leave a day blank for no trade. Up to 2 decimals.</div>
+      </div>
+
+      <!-- WEEKLY LOOK CARD -->
+      <div class="card">
+        <div class="card-title">LOOK</div>
+        <div class="presets-grid" id="weekPresetsGrid"></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Logo shape</label>
+            <select id="weekLogoShape">
+              <option value="circle" selected>Circle</option>
+              <option value="rounded">Rounded square</option>
+              <option value="square">Square</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Format</label>
+            <select id="weekFormatSelect">
+              <option value="4:5" selected>4:5 portrait</option>
+              <option value="3:4">3:4 tall</option>
+              <option value="1:1">1:1 square</option>
+            </select>
+          </div>
+        </div>
+        <div class="helper-text">Your look choices are remembered in this browser.</div>
+      </div>
+
+      <!-- WEEKLY LOGO CARD -->
+      <div class="card">
+        <div class="card-title">LOGO</div>
+        <div class="logo-row">
+          <div class="logo-preview" id="weekLogoPreview"></div>
+          <div class="dropzone" id="weekLogoDropzone" style="flex:1;padding:18px 12px;">Drop your logo or photo, or click</div>
+          <input type="file" id="weekLogoInput" accept="image/*" class="hidden" />
+        </div>
+        <div class="grid-2" style="margin-top:12px;">
+          <select id="weekLogoShow">
+            <option value="shown">Shown</option>
+            <option value="hidden" selected>Hidden</option>
+          </select>
+          <button type="button" class="btn-outline" id="useRecapLogoBtn">Use recap logo</button>
+        </div>
+        <div class="helper-text">Your logo is remembered in this browser. Without one, the Trade Recap logo is used.</div>
+      </div>
+
+      <!-- WEEKLY EXPORT CARD -->
+      <div class="card">
+        <div class="card-title">EXPORT</div>
+        <div class="field" style="margin-top:0;">
+          <label>Resolution</label>
+          <select id="weekScaleSelect">
+            <option value="1">1x</option>
+            <option value="2" selected>2x</option>
+            <option value="3">3x</option>
+          </select>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn-primary" id="downloadWeekBtn">Download image</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Default Logo (User-provided N badge)
+    const DEFAULT_LOGO_SRC = "data:image/jpeg;base64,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";
+    const DEFAULT_LOGO_HTML = `<img src="${DEFAULT_LOGO_SRC}" alt="Default logo" />`;
+
+    const defaultLogoImg = new Image();
+    defaultLogoImg.src = DEFAULT_LOGO_SRC;
+
+    const PRESETS = {
+      obsidian:       { name: "Obsidian",       bg: "#0e1014", bg2: "#141820", card: "#1a1f29", text: "#f2f5fa", muted: "#8c96a8", accent: "#2dd4bf", dot: "linear-gradient(135deg,#0e1014 50%,#2dd4bf 50%)" },
+      lathyrus:       { name: "Lathyrus",       bg: "#171324", bg2: "#211b33", card: "#292240", text: "#f5f2ff", muted: "#a59bbd", accent: "#9e86f5", dot: "linear-gradient(135deg,#171324 50%,#9e86f5 50%)" },
+      lathyrus_light: { name: "Lathyrus light", bg: "#f4efff", bg2: "#faf8ff", card: "#ffffff", text: "#231f2e", muted: "#7c758c", accent: "#6848c6", dot: "linear-gradient(135deg,#e4dbfa 50%,#6848c6 50%)" },
+      mist:           { name: "Mist",           bg: "#eef3f5", bg2: "#f7fafb", card: "#ffffff", text: "#18242b", muted: "#6c7f8a", accent: "#2e8b82", dot: "linear-gradient(135deg,#d8e4e8 50%,#2e8b82 50%)" },
+      paper:          { name: "Paper",          bg: "#f5f2eb", bg2: "#faf8f4", card: "#fffdf9", text: "#211f1b", muted: "#787266", accent: "#1f7a68", dot: "linear-gradient(135deg,#e8e3d6 50%,#1f7a68 50%)" },
+      ocean:          { name: "Ocean",          bg: "#0b1824", bg2: "#102334", card: "#152d42", text: "#eaf5ff", muted: "#89a4bc", accent: "#38bdf8", dot: "linear-gradient(135deg,#0b1824 50%,#38bdf8 50%)" },
+      ember:          { name: "Ember",          bg: "#171110", bg2: "#221917", card: "#2b201d", text: "#fff1ec", muted: "#b0968e", accent: "#f97316", dot: "linear-gradient(135deg,#171110 50%,#f97316 50%)" }
+    };
+
+    const DEFAULT_STATE = {
+      mode: "slides",
+      activeSlide: 0,
+      look: "lathyrus_light",
+      bgOverride: "#FAF8FF",
+      format: "4:5",
+      fit: "contain",
+      scale: 2,
+      ticker: "MNQ",
+      position: "Long",
+      session: "New York AM",
+      vol: "None",
+      date: "",
+      dateFormat: "full",
+      handle: "Orivion",
+      footerTag: "Lathyrus",
+      logoShow: "footer",
+      logoShape: "circle",
+      opts: { corners: true, numbers: true, progress: true, round: true, border: false },
+      slides: [
+        { name: "Context",         tf: "4h",  headline: "Reversal",      secondLine: "", skip: false, img: null },
+        { name: "Profile",         tf: "1h",  headline: "Asia Reversal", secondLine: "", skip: false, img: null },
+        { name: "Key Level & CiC", tf: "30m", headline: "SMT",           secondLine: "", skip: false, img: null },
+        { name: "Entry",           tf: "5m",  headline: "CISD",          secondLine: "", skip: false, img: null },
+        { name: "Execution",       tf: "1m",  headline: "+2R",           secondLine: "", skip: false, img: null }
+      ],
+      weekly: {
+        weekStart: "2026-12-14",
+        subtitle: "Weekly recap",
+        handle: "Oriviontrades",
+        tag: "Lathyrus",
+        days: ["2.3", "5.94", "2.78", "3.13", "0"],
+        logoShow: "hidden",
+        logoShape: "circle",
+        format: "4:5",
+        scale: 2
+      }
+    };
+
+    let state = structuredClone(DEFAULT_STATE);
+    let customRecapLogo = null;
+    let customWeekLogo = null;
+
+    const loadImg = (src, cb) => { const i = new Image(); i.onload = () => cb(i); i.src = src; };
+    const savedLogo = localStorage.getItem("lathyrus_recap_logo");
+    if (savedLogo) loadImg(savedLogo, img => { customRecapLogo = img; syncLogoPreviews(); render(); });
+    const savedWLogo = localStorage.getItem("lathyrus_week_logo");
+    if (savedWLogo) loadImg(savedWLogo, img => { customWeekLogo = img; syncLogoPreviews(); render(); });
+
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function getSize(fmt) {
+      if (fmt === "1:1") return [1080, 1080];
+      if (fmt === "3:4") return [1080, 1440];
+      return [1080, 1350];
+    }
+
+    function rr(c, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + radius, y);
+      c.arcTo(x + w, y, x + w, y + h, radius);
+      c.arcTo(x + w, y + h, x, y + h, radius);
+      c.arcTo(x, y + h, x, y, radius);
+      c.arcTo(x, y, x + w, y, radius);
+      c.closePath();
+    }
+
+    function formatDateStr(dateVal, fmt) {
+      if (!dateVal) return "";
+      const d = new Date(dateVal + "T00:00:00");
+      if (isNaN(d)) return "";
+      if (fmt === "short") return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      if (fmt === "day") return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function drawLogoOnCanvas(c, img, x, y, size, shape) {
+      c.save();
+      const r = shape === "circle" ? size / 2 : shape === "rounded" ? size * 0.24 : 4;
+      rr(c, x, y, size, size, r);
+      c.clip();
+      const target = img || defaultLogoImg;
+      if (target && target.complete) c.drawImage(target, x, y, size, size);
+      c.restore();
+    }
+
+    function drawSlideToContext(c, W, H, idx) {
+      const look = PRESETS[state.look];
+      const slide = state.slides[idx];
+      const visibleList = state.slides.map((s, i) => ({ s, i })).filter(x => !x.s.skip);
+      const vIdx = visibleList.findIndex(x => x.i === idx);
+      const vTotal = Math.max(1, visibleList.length);
+      const showNum = vIdx >= 0 ? vIdx + 1 : idx + 1;
+
+      // Subtle Lavender/Look Gradient background
+      const grad = c.createLinearGradient(0, 0, W, H);
+      if (state.look === "lathyrus_light" && state.bgOverride.toUpperCase() === "#FAF8FF") {
+        grad.addColorStop(0, "#f2edff");
+        grad.addColorStop(0.55, "#faf8ff");
+        grad.addColorStop(1, "#f2edff");
+      } else {
+        grad.addColorStop(0, state.bgOverride || look.bg);
+        grad.addColorStop(1, state.bgOverride || look.bg2);
+      }
+      c.fillStyle = grad;
+      c.fillRect(0, 0, W, H);
+
+      const pad = 62;
+      // Top Left: Ticker + Timeframe Pill
+      c.fillStyle = look.text;
+      c.textAlign = "left";
+      c.textBaseline = "middle";
+      c.font = "700 34px 'Plus Jakarta Sans', Inter, sans-serif";
+      const ticker = (state.ticker || "MNQ").toUpperCase();
+      c.fillText(ticker, pad, pad + 18);
+      const tw = c.measureText(ticker).width;
+
+      if (slide.tf) {
+        const tfText = slide.tf.toUpperCase();
+        c.font = "600 21px 'Plus Jakarta Sans', Inter, sans-serif";
+        const pw = c.measureText(tfText).width + 32;
+        const px = pad + tw + 18;
+        const py = pad + 1;
+        c.strokeStyle = look.muted;
+        c.globalAlpha = 0.35;
+        c.lineWidth = 2;
+        rr(c, px, py, pw, 36, 18);
+        c.stroke();
+        c.globalAlpha = 1;
+        c.fillStyle = look.muted;
+        c.fillText(tfText, px + 16, py + 19);
+      }
+
+      // Top Right: Position / Session / Date
+      const meta = [
+        state.position !== "Hidden" ? state.position : "",
+        state.session !== "Hidden" ? state.session : "",
+        formatDateStr(state.date, state.dateFormat)
+      ].filter(Boolean).join("  /  ");
+      c.fillStyle = look.muted;
+      c.textAlign = "right";
+      c.font = "500 24px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText(meta, W - pad, pad + 19);
+
+      // Segmented Progress Bar (5 bars)
+      const barY = pad + 62;
+      const barW = W - pad * 2;
+      if (state.opts.progress) {
+        const segGap = 14;
+        const segW = (barW - segGap * (vTotal - 1)) / vTotal;
+        for (let i = 0; i < vTotal; i++) {
+          const sx = pad + i * (segW + segGap);
+          c.fillStyle = i < showNum ? look.accent : look.muted;
+          c.globalAlpha = i === showNum - 1 ? 1 : (i < showNum ? 0.45 : 0.22);
+          rr(c, sx, barY, segW, 6, 3);
+          c.fill();
+        }
+        c.globalAlpha = 1;
+      }
+
+      // Screenshot Box
+      const boxTop = barY + 34;
+      const boxBottom = H - 235;
+      const boxH = boxBottom - boxTop;
+      const cornerRadius = 24;
+
+      c.save();
+      if (state.opts.round) { rr(c, pad, boxTop, barW, boxH, cornerRadius); c.clip(); }
+      c.fillStyle = state.look === "lathyrus_light" ? "rgba(255,255,255,0.65)" : look.card;
+      c.fillRect(pad, boxTop, barW, boxH);
+
+      if (slide.img) {
+        const iw = slide.img.width, ih = slide.img.height;
+        const sc = state.fit === "cover" ? Math.max(barW / iw, boxH / ih) : Math.min(barW / iw, boxH / ih);
+        const dw = iw * sc, dh = ih * sc;
+        const dx = pad + (barW - dw) / 2;
+        const dy = boxTop + (boxH - dh) / 2;
+
+        // Round the image corners directly (works in both Contain and Fill modes)
+        c.save();
+        if (state.opts.round) {
+          rr(c, dx, dy, dw, dh, cornerRadius);
+          c.clip();
+        }
+        c.drawImage(slide.img, dx, dy, dw, dh);
+        c.restore();
+      } else {
+        // Dashed placeholder box
+        c.strokeStyle = look.muted;
+        c.globalAlpha = 0.28;
+        c.lineWidth = 2;
+        c.setLineDash([10, 8]);
+        if (state.opts.round) {
+          rr(c, pad + 1, boxTop + 1, barW - 2, boxH - 2, cornerRadius);
+          c.stroke();
+        } else {
+          c.strokeRect(pad + 1, boxTop + 1, barW - 2, boxH - 2);
+        }
+        c.setLineDash([]);
+        c.globalAlpha = 0.65;
+        c.fillStyle = look.muted;
+        c.textAlign = "center";
+        c.font = "500 28px 'Plus Jakarta Sans', Inter, sans-serif";
+        c.fillText(slide.name || "Slide", W / 2, boxTop + boxH / 2);
+        c.globalAlpha = 1;
+      }
+      c.restore();
+
+      if (state.opts.border) {
+        c.strokeStyle = look.muted;
+        c.globalAlpha = 0.3;
+        c.lineWidth = 2;
+        if (state.opts.round) { rr(c, pad, boxTop, barW, boxH, cornerRadius); c.stroke(); }
+        else c.strokeRect(pad, boxTop, barW, boxH);
+        c.globalAlpha = 1;
+      }
+
+      // Corner Marks
+      if (state.opts.corners) {
+        const cl = 28;
+        c.strokeStyle = look.accent;
+        c.globalAlpha = 0.6;
+        c.lineWidth = 3;
+        const corners = [
+          [pad - 12, boxTop - 4, 1, 1],
+          [pad + barW + 12, boxTop - 4, -1, 1],
+          [pad - 12, boxTop + boxH + 4, 1, -1],
+          [pad + barW + 12, boxTop + boxH + 4, -1, -1]
+        ];
+        corners.forEach(([cx, cy, dx, dy]) => {
+          c.beginPath();
+          c.moveTo(cx + dx * cl, cy);
+          c.lineTo(cx, cy);
+          c.lineTo(cx, cy + dy * cl);
+          c.stroke();
+        });
+        c.globalAlpha = 1;
+      }
+
+      // Lower Metadata
+      const labelY = boxBottom + 44;
+      // Diamond dot + Slide Name
+      c.fillStyle = look.accent;
+      c.save();
+      c.translate(pad + 6, labelY);
+      c.rotate(Math.PI / 4);
+      c.fillRect(-5, -5, 10, 10);
+      c.restore();
+
+      c.fillStyle = look.muted;
+      c.textAlign = "left";
+      c.font = "500 22px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText(slide.name || "", pad + 24, labelY + 1);
+
+      if (state.opts.numbers) {
+        c.textAlign = "right";
+        c.font = "600 22px 'Plus Jakarta Sans', Inter, sans-serif";
+        const numA = String(showNum).padStart(2, "0");
+        const numB = ` / ${String(vTotal).padStart(2, "0")}`;
+        c.fillStyle = look.muted;
+        c.globalAlpha = 0.6;
+        c.fillText(numB, W - pad, labelY + 1);
+        const bw = c.measureText(numB).width;
+        c.globalAlpha = 1;
+        c.fillStyle = look.text;
+        c.fillText(numA, W - pad - bw, labelY + 1);
+      }
+
+      // Big Headline (SMT, Reversal, +2R etc.)
+      let headlineText = slide.headline || "";
+      let headlineColor = look.text;
+      if (idx === 4) {
+        const trimmed = headlineText.trim();
+        if (/^(b\/e|be|breakeven|break\s*even)$/i.test(trimmed)) {
+          headlineText = "B/E";
+          headlineColor = look.muted;
+        } else {
+          const numMatch = trimmed.match(/^([+-]?)(\d+(?:\.\d+)?)\s*R?$/i);
+          if (numMatch) {
+            const sign = numMatch[1];
+            const val = parseFloat(numMatch[2]);
+            if (sign === "-" || val < 0) {
+              headlineText = `-${numMatch[2]}R`;
+              headlineColor = "#ef4444";
+            } else if (val > 0) {
+              headlineText = `+${numMatch[2]}R`;
+              headlineColor = "#16a34a";
+            } else {
+              headlineText = "B/E";
+              headlineColor = look.muted;
+            }
+          }
+        }
+      }
+      c.fillStyle = headlineColor;
+      c.textAlign = "left";
+      c.font = "600 66px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText(headlineText, pad, labelY + 62);
+
+      // Optional Second line or Volatility driver on slide 0
+      const sec = slide.secondLine || (idx === 0 && state.vol !== "None" ? state.vol : "");
+      if (sec) {
+        c.fillStyle = look.muted;
+        c.font = "500 22px 'Plus Jakarta Sans', Inter, sans-serif";
+        c.fillText(sec, pad, labelY + 106);
+      }
+
+      // Footer
+      const fy = H - 56;
+      if (state.logoShow === "footer") {
+        drawLogoOnCanvas(c, customRecapLogo, pad, fy - 24, 46, state.logoShape);
+        c.fillStyle = look.muted;
+        c.textAlign = "left";
+        c.font = "500 24px 'Plus Jakarta Sans', Inter, sans-serif";
+        c.fillText("@" + (state.handle || "Orivion").replace(/^@/, ""), pad + 60, fy);
+      }
+      c.fillStyle = look.muted;
+      c.textAlign = "right";
+      c.font = "500 24px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText(state.footerTag || "Lathyrus", W - pad, fy);
+    }
+
+    function getWeekDates(startStr) {
+      const base = startStr ? new Date(startStr + "T00:00:00") : new Date("2026-12-14T00:00:00");
+      const names = ["MON", "TUE", "WED", "THU", "FRI"];
+      return names.map((day, i) => {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        return {
+          day,
+          short: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+          upper: d.toLocaleDateString("en-US", { month: "short" }).toUpperCase() + " " + d.getDate(),
+          dNum: d.getDate()
+        };
+      });
+    }
+
+    function drawWeeklyToContext(c, W, H) {
+      const look = PRESETS[state.look];
+      const w = state.weekly;
+      const dates = getWeekDates(w.weekStart);
+
+      const grad = c.createLinearGradient(0, 0, W, H);
+      if (state.look === "lathyrus_light") {
+        grad.addColorStop(0, "#ede6ff");
+        grad.addColorStop(0.5, "#faf8ff");
+        grad.addColorStop(1, "#ede6ff");
+      } else {
+        grad.addColorStop(0, look.bg);
+        grad.addColorStop(1, look.bg2);
+      }
+      c.fillStyle = grad;
+      c.fillRect(0, 0, W, H);
+
+      const pad = 62;
+      let tx = pad;
+      if (w.logoShow === "shown") {
+        drawLogoOnCanvas(c, customWeekLogo || customRecapLogo, pad, pad - 6, 52, w.logoShape);
+        tx += 66;
+      }
+      c.fillStyle = look.text;
+      c.textAlign = "left";
+      c.textBaseline = "middle";
+      c.font = "600 32px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText("@" + (w.handle || "Oriviontrades").replace(/^@/, ""), tx, pad + 10);
+      c.fillStyle = look.muted;
+      c.font = "500 22px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText(w.subtitle || "Weekly recap", tx, pad + 42);
+
+      // Date Range Pill
+      const rangeStr = `${dates[0].upper}–${dates[4].dNum}`;
+      c.font = "600 22px 'Plus Jakarta Sans', Inter, sans-serif";
+      const rpw = c.measureText(rangeStr).width + 38;
+      c.fillStyle = state.look === "lathyrus_light" ? "rgba(255,255,255,0.8)" : look.card;
+      c.strokeStyle = look.muted;
+      c.globalAlpha = 0.25;
+      rr(c, W - pad - rpw, pad + 4, rpw, 44, 22);
+      c.fill(); c.stroke();
+      c.globalAlpha = 1;
+      c.fillStyle = look.muted;
+      c.textAlign = "center";
+      c.fillText(rangeStr, W - pad - rpw / 2, pad + 26);
+
+      // 5 Segmented bars
+      const barY = pad + 88;
+      const barW = W - pad * 2;
+      const segGap = 14;
+      const segW = (barW - segGap * 4) / 5;
+      const parsed = w.days.map(v => (v === "" || v === null || isNaN(Number(v))) ? null : Number(v));
+      for (let i = 0; i < 5; i++) {
+        c.fillStyle = parsed[i] !== null ? look.accent : look.muted;
+        c.globalAlpha = parsed[i] !== null ? 0.9 : 0.22;
+        rr(c, pad + i * (segW + segGap), barY, segW, 6, 3);
+        c.fill();
+      }
+      c.globalAlpha = 1;
+
+      // Net Calculations
+      const active = parsed.filter(v => v !== null);
+      const net = active.reduce((a, b) => a + b, 0);
+      const green = active.filter(v => v > 0).length;
+      const be = active.filter(v => v === 0).length;
+      const red = active.filter(v => v < 0).length;
+      const avg = active.length ? net / active.length : 0;
+      const best = active.length ? Math.max(...active) : 0;
+
+      // NET THIS WEEK
+      const netY = barY + 60;
+      c.fillStyle = look.accent;
+      c.save(); c.translate(pad + 6, netY); c.rotate(Math.PI / 4); c.fillRect(-6, -6, 12, 12); c.restore();
+      c.fillStyle = look.muted;
+      c.textAlign = "left";
+      c.font = "600 24px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText("NET THIS WEEK", pad + 26, netY + 1);
+
+      const numGrad = c.createLinearGradient(pad, 0, pad + 420, 0);
+      numGrad.addColorStop(0, look.text);
+      numGrad.addColorStop(1, look.accent);
+      c.fillStyle = numGrad;
+      c.font = "700 132px 'Plus Jakarta Sans', Inter, sans-serif";
+      const netSign = net > 0 ? "+" : "";
+      c.fillText(`${netSign}${Number(net.toFixed(2))}R`, pad, netY + 98);
+
+      // Summary Pills
+      const chipsY = netY + 172;
+      const chips = [
+        { txt: `${green} green days`, bg: state.look === "lathyrus_light" ? "#e8e0fc" : "rgba(139,107,230,0.22)", fg: look.accent },
+        { txt: `${be} break even`, bg: "rgba(130,120,150,0.12)", fg: look.muted },
+        { txt: `${active.length} sessions`, bg: "rgba(130,120,150,0.12)", fg: look.muted }
+      ];
+      if (red > 0) chips.splice(1, 0, { txt: `${red} red days`, bg: "rgba(239,68,68,0.15)", fg: "#ef4444" });
+      let cx = pad;
+      c.font = "600 22px 'Plus Jakarta Sans', Inter, sans-serif";
+      chips.forEach(ch => {
+        const cw = c.measureText(ch.txt).width + 34;
+        c.fillStyle = ch.bg;
+        rr(c, cx, chipsY, cw, 40, 20);
+        c.fill();
+        c.fillStyle = ch.fg;
+        c.textAlign = "center";
+        c.fillText(ch.txt, cx + cw / 2, chipsY + 21);
+        cx += cw + 12;
+      });
+
+      // 3 Stat Cards
+      const statY = chipsY + 62;
+      const statGap = 18;
+      const statW = (barW - statGap * 2) / 3;
+      const stats = [
+        { v: `${green} / ${active.length || 5}`, l: "green days" },
+        { v: `${avg > 0 ? "+" : ""}${avg.toFixed(2)}R`, l: "avg per day" },
+        { v: `${best > 0 ? "+" : ""}${Number(best.toFixed(2))}R`, l: "best day" }
+      ];
+      stats.forEach((st, i) => {
+        const sx = pad + i * (statW + statGap);
+        c.fillStyle = state.look === "lathyrus_light" ? "rgba(255,255,255,0.75)" : look.card;
+        c.strokeStyle = look.muted;
+        c.globalAlpha = 0.22;
+        rr(c, sx, statY, statW, 122, 22);
+        c.fill(); c.stroke();
+        c.globalAlpha = 1;
+        c.fillStyle = look.text;
+        c.textAlign = "center";
+        c.font = "700 34px 'Plus Jakarta Sans', Inter, sans-serif";
+        c.fillText(st.v, sx + statW / 2, statY + 46);
+        c.fillStyle = look.muted;
+        c.font = "500 22px 'Plus Jakarta Sans', Inter, sans-serif";
+        c.fillText(st.l, sx + statW / 2, statY + 84);
+      });
+
+      // DAILY RESULT Card
+      const drY = statY + 150;
+      const drH = 382;
+      c.fillStyle = state.look === "lathyrus_light" ? "rgba(255,255,255,0.75)" : look.card;
+      c.strokeStyle = look.muted;
+      c.globalAlpha = 0.22;
+      rr(c, pad, drY, barW, drH, 24);
+      c.fill(); c.stroke();
+      c.globalAlpha = 1;
+
+      c.fillStyle = look.muted;
+      c.textAlign = "left";
+      c.font = "600 21px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText("DAILY RESULT", pad + 32, drY + 40);
+
+      const maxAbs = Math.max(1, ...active.map(Math.abs));
+      const trackX = pad + 146;
+      const trackW = barW - 310;
+      parsed.forEach((val, i) => {
+        const ry = drY + 96 + i * 56;
+        c.fillStyle = look.text;
+        c.textAlign = "left";
+        c.font = "600 25px 'Plus Jakarta Sans', Inter, sans-serif";
+        c.fillText(dates[i].day, pad + 32, ry - 6);
+        c.fillStyle = look.muted;
+        c.font = "500 18px 'Plus Jakarta Sans', Inter, sans-serif";
+        c.fillText(dates[i].short, pad + 32, ry + 18);
+
+        if (val === null) {
+          c.strokeStyle = look.muted;
+          c.globalAlpha = 0.25;
+          c.setLineDash([6, 6]);
+          rr(c, trackX, ry - 11, trackW, 22, 11);
+          c.stroke();
+          c.setLineDash([]);
+          c.globalAlpha = 1;
+          c.fillStyle = look.muted;
+          c.textAlign = "right";
+          c.font = "600 22px 'Plus Jakarta Sans', Inter, sans-serif";
+          c.fillText("—", pad + barW - 32, ry);
+        } else if (val === 0) {
+          c.strokeStyle = look.muted;
+          c.globalAlpha = 0.35;
+          c.setLineDash([8, 6]);
+          c.lineWidth = 2;
+          rr(c, trackX, ry - 11, trackW, 22, 11);
+          c.stroke();
+          c.setLineDash([]);
+          c.globalAlpha = 1;
+          // B/E pill
+          c.fillStyle = state.look === "lathyrus_light" ? "#ede8fa" : "rgba(139,107,230,0.2)";
+          rr(c, pad + barW - 92, ry - 18, 62, 34, 12);
+          c.fill();
+          c.fillStyle = look.muted;
+          c.textAlign = "center";
+          c.font = "600 20px 'Plus Jakarta Sans', Inter, sans-serif";
+          c.fillText("B/E", pad + barW - 61, ry);
+        } else {
+          const fw = Math.max(24, (Math.abs(val) / maxAbs) * trackW);
+          c.fillStyle = val > 0 ? look.accent : "#ef4444";
+          rr(c, trackX, ry - 11, fw, 22, 11);
+          c.fill();
+          c.fillStyle = val > 0 ? look.text : "#ef4444";
+          c.textAlign = "right";
+          c.font = "600 26px 'Plus Jakarta Sans', Inter, sans-serif";
+          c.fillText(`${val > 0 ? "+" : ""}${Number(val.toFixed(2))}R`, pad + barW - 32, ry + 1);
+        }
+      });
+
+      // CUMULATIVE R Card
+      const cumY = drY + drH + 26;
+      const cumH = H - cumY - 96;
+      c.fillStyle = state.look === "lathyrus_light" ? "rgba(255,255,255,0.75)" : look.card;
+      c.strokeStyle = look.muted;
+      c.globalAlpha = 0.22;
+      rr(c, pad, cumY, barW, cumH, 24);
+      c.fill(); c.stroke();
+      c.globalAlpha = 1;
+
+      c.fillStyle = look.muted;
+      c.textAlign = "left";
+      c.font = "600 21px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText("CUMULATIVE R", pad + 32, cumY + 38);
+
+      // Line chart points
+      let running = 0;
+      const pts = parsed.map(v => { if (v !== null) running += v; return running; });
+      const minP = Math.min(0, ...pts);
+      const maxP = Math.max(1, ...pts);
+      const span = Math.max(1, maxP - minP);
+      const gx1 = pad + 56, gx2 = pad + barW - 56;
+      const gy1 = cumY + cumH - 36, gy2 = cumY + 74;
+      const coords = pts.map((p, i) => ({
+        x: gx1 + (i / 4) * (gx2 - gx1),
+        y: gy1 - ((p - minP) / span) * (gy1 - gy2)
+      }));
+
+      // Area fill
+      const areaGrad = c.createLinearGradient(0, gy2, 0, gy1);
+      areaGrad.addColorStop(0, "rgba(104, 72, 198, 0.24)");
+      areaGrad.addColorStop(1, "rgba(104, 72, 198, 0.0)");
+      c.fillStyle = areaGrad;
+      c.beginPath();
+      c.moveTo(coords[0].x, gy1);
+      coords.forEach(p => c.lineTo(p.x, p.y));
+      c.lineTo(coords[coords.length - 1].x, gy1);
+      c.closePath();
+      c.fill();
+
+      // Stroke line
+      c.strokeStyle = look.accent;
+      c.lineWidth = 5;
+      c.beginPath();
+      coords.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y));
+      c.stroke();
+
+      // Nodes
+      coords.forEach(p => {
+        c.fillStyle = "#ffffff";
+        c.beginPath(); c.arc(p.x, p.y, 9, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = look.accent; c.lineWidth = 4;
+        c.stroke();
+      });
+
+      // Footer
+      c.fillStyle = look.muted;
+      c.textAlign = "left";
+      c.font = "500 22px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText(`${dates[0].short} – ${dates[4].short}`, pad, H - 44);
+      c.textAlign = "right";
+      c.font = "600 22px 'Plus Jakarta Sans', Inter, sans-serif";
+      c.fillText((w.tag || "Lathyrus").toUpperCase(), W - pad, H - 44);
+    }
+
+    function renderThumbs() {
+      const row = document.getElementById("thumbsRow");
+      row.innerHTML = "";
+      state.slides.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "thumb-btn" + (i === state.activeSlide ? " active" : "");
+        const tc = document.createElement("canvas");
+        tc.width = 216; tc.height = 270;
+        const tctx = tc.getContext("2d");
+        tctx.scale(216 / 1080, 270 / 1350);
+        drawSlideToContext(tctx, 1080, 1350, i);
+        btn.appendChild(tc);
+        btn.onclick = () => { state.activeSlide = i; render(); };
+        row.appendChild(btn);
+      });
+    }
+
+    function syncLogoPreviews() {
+      const lp = document.getElementById("logoPreview");
+      lp.className = "logo-preview " + state.logoShape;
+      lp.innerHTML = customRecapLogo ? `<img src="${customRecapLogo.src}" />` : DEFAULT_LOGO_HTML;
+
+      const wp = document.getElementById("weekLogoPreview");
+      wp.className = "logo-preview " + state.weekly.logoShape;
+      const wsrc = customWeekLogo || customRecapLogo;
+      wp.innerHTML = wsrc ? `<img src="${wsrc.src}" />` : DEFAULT_LOGO_HTML;
+    }
+
+    function buildPresetsGrid(containerId, activeKey, onSelect) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      const keys = Object.keys(PRESETS);
+      keys.forEach((k, idx) => {
+        const p = PRESETS[k];
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "preset-btn" + (k === activeKey ? " active" : "") + (idx === 6 ? " span-3" : "");
+        b.innerHTML = `<span class="dot-swatch" style="background:${p.dot}"></span><span>${p.name}</span>`;
+        b.onclick = () => onSelect(k);
+        el.appendChild(b);
+      });
+    }
+
+    function buildWeeklyInputs() {
+      const grid = document.getElementById("weekDaysGrid");
+      grid.innerHTML = "";
+      const dates = getWeekDates(state.weekly.weekStart);
+      dates.forEach((d, i) => {
+        const div = document.createElement("div");
+        div.className = "field";
+        div.style.marginTop = "0";
+        div.innerHTML = `<label>${d.day.charAt(0) + d.day.slice(1).toLowerCase()} · ${d.short}</label>
+          <input type="text" inputmode="decimal" value="${state.weekly.days[i]}" placeholder="e.g. 2.3" />`;
+        div.querySelector("input").oninput = e => {
+          state.weekly.days[i] = e.target.value;
+          renderCanvasOnly();
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    function renderCanvasOnly() {
+      const fmt = state.mode === "weekly" ? state.weekly.format : state.format;
+      const [W, H] = getSize(fmt);
+      canvas.width = W; canvas.height = H;
+      if (state.mode === "weekly") drawWeeklyToContext(ctx, W, H);
+      else {
+        drawSlideToContext(ctx, W, H, state.activeSlide);
+        renderThumbs();
+      }
+    }
+
+    function render() {
+      renderCanvasOnly();
+      syncUI();
+    }
+
+    function syncUI() {
+      document.getElementById("slidesMode").classList.toggle("hidden", state.mode !== "slides");
+      document.getElementById("thumbsRow").classList.toggle("hidden", state.mode !== "slides");
+      document.getElementById("weeklyMode").classList.toggle("hidden", state.mode !== "weekly");
+
+      const s = state.slides[state.activeSlide];
+      document.getElementById("slideCardTitle").textContent = `SLIDE ${state.activeSlide + 1} OF 5`;
+      document.getElementById("shotStatus").textContent = s.img ? "Screenshot loaded." : "No screenshot yet.";
+      document.getElementById("slideNameInput").value = s.name;
+      document.getElementById("tfInput").value = s.tf;
+      const isExec = state.activeSlide === 4;
+      document.getElementById("headlineLabel").textContent = isExec ? "R multiple" : (s.name || "Headline");
+      const hlInput = document.getElementById("headlineInput");
+      hlInput.placeholder = isExec ? "2.75, -0.75, 1.5 or B/E" : "";
+      hlInput.value = s.headline;
+      document.getElementById("secondLineInput").value = s.secondLine;
+      document.getElementById("skipSlideCheck").checked = s.skip;
+      document.querySelectorAll("#slideTabs .slide-tab").forEach((b, i) => b.classList.toggle("active", i === state.activeSlide));
+
+      buildPresetsGrid("slidePresetsGrid", state.look, k => {
+        state.look = k;
+        state.bgOverride = PRESETS[k].bg2;
+        document.getElementById("bgHexInput").value = PRESETS[k].bg2.toUpperCase();
+        document.getElementById("bgColorPicker").value = PRESETS[k].bg2;
+        render();
+      });
+      buildPresetsGrid("weekPresetsGrid", state.look, k => {
+        state.look = k;
+        state.bgOverride = PRESETS[k].bg2;
+        render();
+      });
+      syncLogoPreviews();
+    }
+
+    function handleImageFile(file, cb) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const r = new FileReader();
+      r.onload = () => loadImg(r.result, img => cb(img, r.result));
+      r.readAsDataURL(file);
+    }
+
+    // Bindings
+    document.querySelectorAll("#themeSwitch button").forEach(b => {
+      b.onclick = () => {
+        document.documentElement.dataset.theme = b.dataset.theme;
+        document.querySelectorAll("#themeSwitch button").forEach(x => x.classList.toggle("active", x === b));
+      };
+    });
+    document.querySelectorAll("#modeSwitch button").forEach(b => {
+      b.onclick = () => {
+        state.mode = b.dataset.mode;
+        document.querySelectorAll("#modeSwitch button").forEach(x => x.classList.toggle("active", x === b));
+        render();
+      };
+    });
+    document.querySelectorAll("#slideTabs .slide-tab").forEach(b => {
+      b.onclick = () => { state.activeSlide = Number(b.dataset.slide); render(); };
+    });
+
+    const shotInput = document.getElementById("shotInput");
+    document.getElementById("shotDropzone").onclick = () => shotInput.click();
+    canvas.onclick = () => { if (state.mode === "slides") shotInput.click(); };
+    shotInput.onchange = e => handleImageFile(e.target.files[0], img => { state.slides[state.activeSlide].img = img; render(); });
+    document.getElementById("removeShotBtn").onclick = () => { state.slides[state.activeSlide].img = null; render(); };
+
+    window.addEventListener("paste", e => {
+      if (state.mode !== "slides") return;
+      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+      if (item) handleImageFile(item.getAsFile(), img => { state.slides[state.activeSlide].img = img; render(); });
+    });
+
+    const bind = (id, fn) => { const el = document.getElementById(id); el.oninput = el.onchange = e => { fn(e.target.value); renderCanvasOnly(); }; };
+    bind("fitSelect", v => state.fit = v);
+    bind("slideNameInput", v => {
+      state.slides[state.activeSlide].name = v;
+      const isExec = state.activeSlide === 4;
+      document.getElementById("headlineLabel").textContent = isExec ? "R multiple" : (v || "Headline");
+    });
+    bind("tfInput", v => state.slides[state.activeSlide].tf = v);
+    bind("headlineInput", v => state.slides[state.activeSlide].headline = v);
+    bind("secondLineInput", v => state.slides[state.activeSlide].secondLine = v);
+    document.getElementById("skipSlideCheck").onchange = e => { state.slides[state.activeSlide].skip = e.target.checked; renderCanvasOnly(); };
+
+    bind("tickerInput", v => state.ticker = v);
+    bind("positionSelect", v => state.position = v);
+    bind("sessionSelect", v => state.session = v);
+    bind("volSelect", v => state.vol = v);
+    bind("dateInput", v => state.date = v);
+    bind("dateFormatSelect", v => state.dateFormat = v);
+    document.getElementById("todayBtn").onclick = () => {
+      const t = new Date().toISOString().slice(0, 10);
+      state.date = t; document.getElementById("dateInput").value = t; renderCanvasOnly();
+    };
+    document.getElementById("noDateBtn").onclick = () => {
+      state.date = ""; document.getElementById("dateInput").value = ""; renderCanvasOnly();
+    };
+    bind("handleInput", v => state.handle = v);
+    bind("footerTagInput", v => state.footerTag = v);
+    bind("logoShowSelect", v => state.logoShow = v);
+    bind("logoShapeSelect", v => { state.logoShape = v; syncLogoPreviews(); });
+    bind("bgHexInput", v => { state.bgOverride = v; });
+    bind("bgColorPicker", v => { state.bgOverride = v; document.getElementById("bgHexInput").value = v.toUpperCase(); });
+    bind("formatSelect", v => state.format = v);
+    bind("scaleSelect", v => state.scale = Number(v));
+
+    ["corners", "numbers", "progress", "round", "border"].forEach(k => {
+      const id = "opt" + k[0].toUpperCase() + k.slice(1);
+      document.getElementById(id).onchange = e => { state.opts[k] = e.target.checked; renderCanvasOnly(); };
+    });
+
+    const logoInput = document.getElementById("logoInput");
+    document.getElementById("logoDropzone").onclick = () => logoInput.click();
+    logoInput.onchange = e => handleImageFile(e.target.files[0], (img, data) => {
+      customRecapLogo = img; localStorage.setItem("lathyrus_recap_logo", data); syncLogoPreviews(); renderCanvasOnly();
+    });
+    document.getElementById("resetLogoBtn").onclick = () => {
+      customRecapLogo = null; localStorage.removeItem("lathyrus_recap_logo"); syncLogoPreviews(); renderCanvasOnly();
+    };
+
+    // Weekly Bindings
+    document.getElementById("weekStartInput").onchange = e => { state.weekly.weekStart = e.target.value; buildWeeklyInputs(); renderCanvasOnly(); };
+    bind("weekSubInput", v => state.weekly.subtitle = v);
+    bind("weekHandleInput", v => state.weekly.handle = v);
+    bind("weekTagInput", v => state.weekly.tag = v);
+    bind("weekLogoShape", v => { state.weekly.logoShape = v; syncLogoPreviews(); });
+    bind("weekFormatSelect", v => state.weekly.format = v);
+    bind("weekLogoShow", v => state.weekly.logoShow = v);
+    bind("weekScaleSelect", v => state.weekly.scale = Number(v));
+    const wLogoInput = document.getElementById("weekLogoInput");
+    document.getElementById("weekLogoDropzone").onclick = () => wLogoInput.click();
+    wLogoInput.onchange = e => handleImageFile(e.target.files[0], (img, data) => {
+      customWeekLogo = img; localStorage.setItem("lathyrus_week_logo", data); syncLogoPreviews(); renderCanvasOnly();
+    });
+    document.getElementById("useRecapLogoBtn").onclick = () => {
+      customWeekLogo = null; localStorage.removeItem("lathyrus_week_logo"); syncLogoPreviews(); renderCanvasOnly();
+    };
+
+    // Save / Reset Settings
+    document.getElementById("saveSettingsBtn").onclick = () => {
+      const save = {
+        look: state.look, bgOverride: state.bgOverride, format: state.format, scale: state.scale,
+        ticker: state.ticker, position: state.position, session: state.session, vol: state.vol,
+        handle: state.handle, footerTag: state.footerTag, logoShow: state.logoShow, logoShape: state.logoShape,
+        opts: state.opts, slidesMeta: state.slides.map(s => ({ name: s.name, tf: s.tf, headline: s.headline, skip: s.skip }))
+      };
+      localStorage.setItem("lathyrus_settings_v2", JSON.stringify(save));
+      alert("Settings saved in this browser.");
+    };
+    document.getElementById("resetSettingsBtn").onclick = () => {
+      localStorage.removeItem("lathyrus_settings_v2");
+      state = structuredClone(DEFAULT_STATE);
+      buildWeeklyInputs();
+      render();
+    };
+
+    // Export
+    function downloadScaled(filename, drawFn, fmt, scale) {
+      const [W, H] = getSize(fmt);
+      const tmp = document.createElement("canvas");
+      tmp.width = W * scale; tmp.height = H * scale;
+      const tctx = tmp.getContext("2d");
+      tctx.scale(scale, scale);
+      drawFn(tctx, W, H);
+      const a = document.createElement("a");
+      a.download = filename;
+      a.href = tmp.toDataURL("image/png");
+      a.click();
+    }
+
+    document.getElementById("exportOneBtn").onclick = () => {
+      downloadScaled(`slide-${state.activeSlide + 1}-${state.ticker || "trade"}.png`, (c, W, H) => drawSlideToContext(c, W, H, state.activeSlide), state.format, state.scale);
+    };
+    document.getElementById("exportAllBtn").onclick = () => {
+      state.slides.forEach((s, i) => {
+        if (s.skip) return;
+        downloadScaled(`slide-${i + 1}-${s.name.toLowerCase().replace(/\W+/g, "-")}.png`, (c, W, H) => drawSlideToContext(c, W, H, i), state.format, state.scale);
+      });
+    };
+    document.getElementById("downloadWeekBtn").onclick = () => {
+      downloadScaled(`weekly-report-${state.weekly.weekStart}.png`, drawWeeklyToContext, state.weekly.format, state.weekly.scale);
+    };
+
+    // Fullscreen toggle (Browser Fullscreen API + fallback layout mode)
+    const fsBtn = document.getElementById("fullscreenBtn");
+    const fsLabel = document.getElementById("fsLabel");
+    const fsIconExpand = document.getElementById("fsIconExpand");
+    const fsIconExit = document.getElementById("fsIconExit");
+    let fallbackFs = false;
+
+    function isFsActive() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement || fallbackFs);
+    }
+
+    function syncFsUI() {
+      const active = isFsActive();
+      document.body.classList.toggle("fs-mode", active);
+      fsBtn.classList.toggle("active", active);
+      fsLabel.textContent = active ? "Exit full screen" : "Full screen";
+      fsIconExpand.classList.toggle("hidden", active);
+      fsIconExit.classList.toggle("hidden", !active);
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          } else {
+            fallbackFs = !fallbackFs;
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          } else {
+            fallbackFs = false;
+          }
+        }
+      } catch (_) {
+        fallbackFs = !fallbackFs;
+      }
+      syncFsUI();
+    }
+
+    fsBtn.onclick = toggleFullscreen;
+    document.addEventListener("fullscreenchange", syncFsUI);
+    document.addEventListener("webkitfullscreenchange", syncFsUI);
+    window.addEventListener("keydown", e => {
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.key === "Escape" && fallbackFs) {
+        fallbackFs = false;
+        syncFsUI();
+      }
+    });
+
+    // Init
+    buildWeeklyInputs();
+    defaultLogoImg.onload = () => render();
+    render();
+  </script>
+</body>
+</html>
